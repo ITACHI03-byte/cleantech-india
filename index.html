@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanTech India | Smart Waste Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <div class="logo-icon">♻️</div>
+      <div>
+        <h1>CleanTech India</h1>
+        <span>Smart Cleanliness Management System</span>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="#report-section">Report Waste</a>
+      <a href="#tracker-section">Live Tracker</a>
+      <button id="resetDemoBtn" class="btn-outline" title="Reset sample data">Reset Demo</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <span class="badge">Nationwide Smart Sanitation Initiative</span>
+    <h2>Smart Waste Management for Everyone</h2>
+    <p>
+      Empowering citizens, field workers, and municipal authorities with real-time reporting,
+      automated routing, and transparent cleanup tracking across India.
+    </p>
+    <div class="hero-actions">
+      <a href="#report-section" class="btn-primary">Report Garbage Now →</a>
+      <a href="#tracker-section" class="btn-secondary">View Live Complaints</a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3 id="stat-citizens">25,847</h3>
+        <p>Active Citizens</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="stat-waste">1.2M kg</h3>
+        <p>Waste Collected</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="stat-total">0</h3>
+        <p>Total Reports</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="stat-resolved">0</h3>
+        <p>Issues Resolved</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Report Garbage Section -->
+    <section id="report-section" class="card">
+      <div class="card-header">
+        <h2>📍 Report Garbage / Overflowing Bin</h2>
+        <p>Submit a geotagged sanitation complaint for rapid municipal dispatch.</p>
+      </div>
+
+      <form id="complaintForm" class="form-grid">
+        <div class="form-group">
+          <label for="citizenName">Citizen Name</label>
+          <input type="text" id="citizenName" placeholder="e.g., Aarav Sharma" required />
+        </div>
+
+        <div class="form-group">
+          <label for="location">Location / Ward / Landmark</label>
+          <div class="input-with-btn">
+            <input type="text" id="location" placeholder="e.g., Ward 14, Main Market Road" required />
+            <button type="button" id="detectLocationBtn" class="btn-small">📡 Auto-Fill</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="wasteType">Waste Category</label>
+          <select id="wasteType" required>
+            <option value="Overflowing Smart Bin">Overflowing Smart Bin</option>
+            <option value="Mixed Municipal Solid Waste">Mixed Municipal Solid Waste</option>
+            <option value="Plastic & Dry Recyclables">Plastic & Dry Recyclables</option>
+            <option value="Wet / Organic Waste">Wet / Organic Waste</option>
+            <option value="Hazardous / E-Waste">Hazardous / E-Waste</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="severity">Severity Level</label>
+          <select id="severity" required>
+            <option value="High">High (Blocking Road / Health Hazard)</option>
+            <option value="Medium" selected>Medium (Needs Pickup Today)</option>
+            <option value="Low">Low (Minor Littering)</option>
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="description">Additional Details</label>
+          <textarea id="description" rows="2" placeholder="Describe pile size, nearby landmark, or bin ID..."></textarea>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="photoInput">Upload Evidence Photo (Optional)</label>
+          <input type="file" id="photoInput" accept="image/*" />
+          <div id="photoPreviewContainer" class="photo-preview hidden">
+            <img id="photoPreview" alt="Uploaded waste preview" />
+          </div>
+        </div>
+
+        <div class="full-width">
+          <button type="submit" class="btn-primary full-btn">Submit Sanitation Report</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Live Tracker Section -->
+    <section id="tracker-section" class="card">
+      <div class="tracker-top">
+        <div>
+          <h2>📊 Live Municipal Complaint Tracker</h2>
+          <p>Click any status badge to simulate municipal cleanup progression.</p>
+        </div>
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="All">All</button>
+          <button class="filter-btn" data-filter="Pending">Pending</button>
+          <button class="filter-btn" data-filter="In Progress">In Progress</button>
+          <button class="filter-btn" data-filter="Resolved">Resolved</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Location</th>
+              <th>Category</th>
+              <th>Severity</th>
+              <th>Reported By</th>
+              <th>Photo</th>
+              <th>Status (Click to Update)</th>
+            </tr>
+          </thead>
+          <tbody id="complaintsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>CleanTech India Prototype • Built for Smart Sanitation & Civic Action</p>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "cleantech_india_reports_v1";
+
+    const defaultReports = [
+      {
+        id: "CT-1041",
+        citizenName: "Ananya Verma",
+        location: "Sector 18 Metro Gate 2",
+        wasteType: "Overflowing Smart Bin",
+        severity: "High",
+        description: "Bin sensor at 98% capacity, spillage on footpath.",
+        photo: "",
+        status: "In Progress"
+      },
+      {
+        id: "CT-1042",
+        citizenName: "Rohan Nair",
+        location: "MG Road Bus Stop, Ward 7",
+        wasteType: "Plastic & Dry Recyclables",
+        severity: "Medium",
+        description: "Bulk plastic packaging dumped near shelter.",
+        photo: "",
+        status: "Pending"
+      },
+      {
+        id: "CT-1043",
+        citizenName: "Meera Iyer",
+        location: "Green Park Community Center",
+        wasteType: "Wet / Organic Waste",
+        severity: "Low",
+        description: "Garden trimmings and organic waste cleared.",
+        photo: "",
+        status: "Resolved"
+      }
+    ];
+
+    let reports = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultReports;
+    let currentFilter = "All";
+    let uploadedPhotoData = "";
+
+    const form = document.getElementById("complaintForm");
+    const tableBody = document.getElementById("complaintsTableBody");
+    const photoInput = document.getElementById("photoInput");
+    const photoPreview = document.getElementById("photoPreview");
+    const photoPreviewContainer = document.getElementById("photoPreviewContainer");
+
+    function saveReports() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+    }
+
+    function updateStats() {
+      const total = reports.length;
+      const resolved = reports.filter(r => r.status === "Resolved").length;
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-resolved").textContent = resolved;
+      document.getElementById("stat-citizens").textContent = (25844 + total).toLocaleString();
+    }
+
+    function cycleStatus(id) {
+      const order = ["Pending", "In Progress", "Resolved"];
+      reports = reports.map(report => {
+        if (report.id === id) {
+          const nextIndex = (order.indexOf(report.status) + 1) % order.length;
+          return { ...report, status: order[nextIndex] };
+        }
+        return report;
+      });
+      saveReports();
+      renderTable();
+    }
+
+    function renderTable() {
+      tableBody.innerHTML = "";
+      const filtered = currentFilter === "All"
+        ? reports
+        : reports.filter(r => r.status === currentFilter);
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="7" class="empty-row">No complaints found under "${currentFilter}".</td></tr>`;
+        updateStats();
+        return;
+      }
+
+      filtered.forEach(report => {
+        const statusClass = report.status.toLowerCase().replace(" ", "-");
+        const severityClass = report.severity.toLowerCase();
+        const photoCell = report.photo
+          ? `<img src="${report.photo}" class="thumb" alt="Evidence" />`
+          : `<span class="no-photo">No Photo</span>`;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td><strong>${report.id}</strong></td>
+          <td>
+            <div>${report.location}</div>
+            <small class="muted">${report.description || "Standard cleanup request"}</small>
+          </td>
+          <td>${report.wasteType}</td>
+          <td><span class="sev-badge sev-${severityClass}">${report.severity}</span></td>
+          <td>${report.citizenName}</td>
+          <td>${photoCell}</td>
+          <td>
+            <button class="status-btn status-${statusClass}" onclick="cycleStatus('${report.id}')">
+              ${report.status} ↻
+            </button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      updateStats();
+    }
+
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedPhotoData = reader.result;
+        photoPreview.src = uploadedPhotoData;
+        photoPreviewContainer.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("detectLocationBtn").addEventListener("click", () => {
+      const locInput = document.getElementById("location");
+      locInput.value = "Detecting GPS...";
+      if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(4);
+            const lon = pos.coords.longitude.toFixed(4);
+            locInput.value = `GPS (${lat}, ${lon}) - Ward 12 Zone`;
+          },
+          () => {
+            locInput.value = "Ward 12, Central Avenue (Simulated GPS)";
+          }
+        );
+      } else {
+        locInput.value = "Ward 12, Central Avenue (Simulated GPS)";
+      }
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newReport = {
+        id: "CT-" + (1041 + reports.length),
+        citizenName: document.getElementById("citizenName").value.trim(),
+        location: document.getElementById("location").value.trim(),
+        wasteType: document.getElementById("wasteType").value,
+        severity: document.getElementById("severity").value,
+        description: document.getElementById("description").value.trim(),
+        photo: uploadedPhotoData,
+        status: "Pending"
+      };
+
+      reports.unshift(newReport);
+      saveReports();
+      renderTable();
+
+      form.reset();
+      uploadedPhotoData = "";
+      photoPreviewContainer.classList.add("hidden");
+      document.getElementById("tracker-section").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderTable();
+      });
+    });
+
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      reports = [...defaultReports];
+      saveReports();
+      renderTable();
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>
